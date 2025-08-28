@@ -128,12 +128,19 @@
     }
 
     reportBtn.addEventListener("click", () => {
-      const current = numberBox.textContent;
+      let current = numberBox.textContent.trim();
       if (current && !completed.includes(current) && current.match(/^\d+$/)) {
+        // Ensure number has proper country code
+        let formatted = current;
+        if (!formatted.startsWith("91")) {
+          formatted = "91" + formatted;
+        }
+
         completed.push(current);
         localStorage.setItem("completedNumbers", JSON.stringify(completed));
-        // Redirect to WhatsApp
-        window.open(`https://wa.me/${current}`, "_blank");
+
+        // Redirect to WhatsApp with correct format
+        window.open(`https://wa.me/${formatted}`, "_blank");
         updateUI();
       }
     });
