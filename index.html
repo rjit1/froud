@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fraud Number Reporter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      font-size: 20px;
+      margin-bottom: 15px;
+    }
+    .number-box {
+      font-size: 24px;
+      font-weight: bold;
+      background: #eef2f7;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 15px 0;
+      word-break: break-word;
+    }
+    button {
+      background: #25d366;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+      width: 100%;
+    }
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    .progress {
+      margin-top: 15px;
+      font-size: 14px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Fraud Number Reporter</h1>
+    <div id="numberBox" class="number-box">Loading...</div>
+    <button id="reportBtn">Report & Next</button>
+    <div class="progress">
+      Completed: <span id="completedCount">0</span>/<span id="totalCount">0</span>
+    </div>
+  </div>
+
+  <script>
+    // Full fraud numbers list (duplicates will be filtered out)
+    const fraudNumbersRaw = [
+      "8340405059","6296313846","6376182930","9126248764","9166835948",
+      "7577065024","8099964937","9588595298","8209334892","9122115233",
+      "7238955187","8570886372","9864436583","9076578783","8763618496",
+      "7400620657","7238955187","8948847049","7404993684","8221025282",
+      "9257936265","8428306953","8446342334","8464377714","8482413095",
+      "8500448476","8518483856","8536519237","8554554618","8905725782",
+      "7238955187","9521374647","9050502660","9864421618","7238955187",
+      "6377302162","9395565353","9864421618","9661994644","6377302162",
+      "8690973502","8128978817","8924065997","9530472989","9461103989",
+      "9358318365","8949155174","9142181131","9336715373","9588595298",
+      "9680457858","7303729115","7061048261","8824833457","8962060451",
+      "8689032582","8502837998","7061048261","9891453574","9783069293",
+      "8351997704","8387923333","8619497461","8854974931","7689911823",
+      "7037030318","9102876044","9891453574","7891814086","8930804058",
+      "8950792353","7689911823","7015956984","8460923080","9101312294",
+      "8604936456","8376892522","7878124413","8696919770","9556103923",
+      "9530472989","8233989829","7230945256","9571387378","9034931228",
+      "8529754284","9729992763","8822934998","7082065681","8135994734",
+      "9031422658","9518604546","9079755975","8822934998","7082065681",
+      "8135994734","7238955187","8082926800","9122115233","9162348856",
+      "9556103923","95888534280","9142181131","9636561845","7891015405",
+      "9355688571","8059643645","9661994695","8930804058","7404544981",
+      "7891814086","7737387230","9122115233","9602859361","9266723609",
+      "9660066039","8290182413","7494886482","7056817665","7568781838",
+      "9813648072","9728110849","9660066039","9983508781"
+    ];
+
+    // Deduplicate numbers
+    const fraudNumbers = [...new Set(fraudNumbersRaw)];
+
+    // Load progress from localStorage
+    let completed = JSON.parse(localStorage.getItem("completedNumbers")) || [];
+
+    const numberBox = document.getElementById("numberBox");
+    const reportBtn = document.getElementById("reportBtn");
+    const completedCount = document.getElementById("completedCount");
+    const totalCount = document.getElementById("totalCount");
+
+    totalCount.textContent = fraudNumbers.length;
+
+    function getNextNumber() {
+      return fraudNumbers.find(num => !completed.includes(num));
+    }
+
+    function updateUI() {
+      const next = getNextNumber();
+      if (next) {
+        numberBox.textContent = next;
+        reportBtn.disabled = false;
+      } else {
+        numberBox.textContent = "✅ All numbers completed!";
+        reportBtn.disabled = true;
+      }
+      completedCount.textContent = completed.length;
+    }
+
+    reportBtn.addEventListener("click", () => {
+      const current = numberBox.textContent;
+      if (current && !completed.includes(current) && current.match(/^\d+$/)) {
+        completed.push(current);
+        localStorage.setItem("completedNumbers", JSON.stringify(completed));
+        // Redirect to WhatsApp
+        window.open(`https://wa.me/${current}`, "_blank");
+        updateUI();
+      }
+    });
+
+    // Initial UI update
+    updateUI();
+  </script>
+</body>
+</html>
