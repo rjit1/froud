@@ -81,7 +81,7 @@
     const fraudNumbers = [...new Set(fraudNumbersRaw)];
 
     // Load progress from localStorage
-    let completed = JSON.parse(localStorage.getItem("completedNumbers")) || [];
+   let completed = JSON.parse(localStorage.getItem("completedNumbers_v2")) || [];
 
     const numberBox = document.getElementById("numberBox");
     const reportBtn = document.getElementById("reportBtn");
@@ -116,7 +116,7 @@
         }
 
         completed.push(current);
-        localStorage.setItem("completedNumbers", JSON.stringify(completed));
+       localStorage.setItem("completedNumbers_v2", JSON.stringify(completed));
 
         // Redirect to WhatsApp with correct format
         window.open(`https://wa.me/${formatted}`, "_blank");
