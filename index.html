@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Fraud Number Reporter</title>
+
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -58,32 +59,41 @@
     }
   </style>
 </head>
+
 <body>
   <div class="container">
     <h1>Fraud Number Reporter</h1>
+
     <div id="numberBox" class="number-box">Loading...</div>
+
     <button id="reportBtn">Report & Next</button>
+
     <div class="progress">
-      Completed: <span id="completedCount">0</span>/<span id="totalCount">0</span>
+      Completed:
+      <span id="completedCount">0</span> /
+      <span id="totalCount">0</span>
     </div>
   </div>
 
   <script>
-    // Updated list of fraud numbers
+    // ================= NEW FRAUD NUMBERS ONLY =================
     const fraudNumbersRaw = [
-      "9983508781","7355803457","9991678488","9251047812","7073882633",
-      "9358782784","8000126881","7231060729","9587361003","8395994155",
-      "7073242755","8619631826","7002805312","7253938361","8924065997",
-      "8005739978","9031398582","9660358714","9772365047","8094431671",
-      "7238955187","8295850790","9122115233","8619797467","9530472989",
-      "7061048261","9660066039"
+      "7238955187",
+      "8295850790",
+      "9122115233",
+      "8619797467",
+      "9530472989",
+      "7061048261",
+      "9660066039"
     ];
 
-    // Deduplicate numbers
+    // Remove duplicates (safe guard)
     const fraudNumbers = [...new Set(fraudNumbersRaw)];
 
-    // Load progress from localStorage (new key)
-    let completed = JSON.parse(localStorage.getItem("fraudReporterProgress_v3")) || [];
+    // ================= NEW LOCAL STORAGE KEY =================
+    const STORAGE_KEY = "completedNumbers_v3";
+
+    let completed = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
 
     const numberBox = document.getElementById("numberBox");
     const reportBtn = document.getElementById("reportBtn");
@@ -98,6 +108,7 @@
 
     function updateUI() {
       const next = getNextNumber();
+
       if (next) {
         numberBox.textContent = next;
         reportBtn.disabled = false;
@@ -105,28 +116,32 @@
         numberBox.textContent = "✅ All numbers completed!";
         reportBtn.disabled = true;
       }
+
       completedCount.textContent = completed.length;
     }
 
     reportBtn.addEventListener("click", () => {
-      let current = numberBox.textContent.trim();
-      if (current && !completed.includes(current) && current.match(/^\d+$/)) {
-        // Ensure number has proper country code
+      const current = numberBox.textContent.trim();
+
+      if (current && !completed.includes(current) && /^\d+$/.test(current)) {
         let formatted = current;
+
+        // Add India country code if missing
         if (!formatted.startsWith("91")) {
           formatted = "91" + formatted;
         }
 
         completed.push(current);
-        localStorage.setItem("fraudReporterProgress_v3", JSON.stringify(completed));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(completed));
 
-        // Open WhatsApp with correct number
+        // Open WhatsApp chat
         window.open(`https://wa.me/${formatted}`, "_blank");
+
         updateUI();
       }
     });
 
-    // Initial UI update
+    // Initial render
     updateUI();
   </script>
 </body>
