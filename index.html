@@ -76,7 +76,7 @@
   </div>
 
   <script>
-    // ================= NEW FRAUD NUMBERS ONLY =================
+    // ================= FRAUD NUMBERS =================
     const fraudNumbersRaw = [
       "7238955187",
       "8295850790",
@@ -87,12 +87,10 @@
       "9660066039"
     ];
 
-    // Remove duplicates (safe guard)
     const fraudNumbers = [...new Set(fraudNumbersRaw)];
 
-    // ================= NEW LOCAL STORAGE KEY =================
+    // ================= NEW STORAGE =================
     const STORAGE_KEY = "completedNumbers_v3";
-
     let completed = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
 
     const numberBox = document.getElementById("numberBox");
@@ -104,6 +102,23 @@
 
     function getNextNumber() {
       return fraudNumbers.find(num => !completed.includes(num));
+    }
+
+    function formatForWhatsApp(number) {
+      if (!/^\d+$/.test(number)) return null;
+
+      // 10-digit Indian number → add 91
+      if (number.length === 10) {
+        return "91" + number;
+      }
+
+      // Already correct (91 + 10 digits)
+      if (number.length === 12 && number.startsWith("91")) {
+        return number;
+      }
+
+      // Invalid format
+      return null;
     }
 
     function updateUI() {
@@ -122,26 +137,23 @@
 
     reportBtn.addEventListener("click", () => {
       const current = numberBox.textContent.trim();
+      const formatted = formatForWhatsApp(current);
 
-      if (current && !completed.includes(current) && /^\d+$/.test(current)) {
-        let formatted = current;
-
-        // Add India country code if missing
-        if (!formatted.startsWith("91")) {
-          formatted = "91" + formatted;
-        }
-
+      if (!formatted) {
+        alert("Invalid phone number format. Skipping.");
         completed.push(current);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(completed));
-
-        // Open WhatsApp chat
-        window.open(`https://wa.me/${formatted}`, "_blank");
-
         updateUI();
+        return;
       }
+
+      completed.push(current);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(completed));
+
+      window.open(`https://wa.me/${formatted}`, "_blank");
+      updateUI();
     });
 
-    // Initial render
     updateUI();
   </script>
 </body>
